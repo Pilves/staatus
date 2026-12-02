@@ -1,0 +1,248 @@
+@import "tailwindcss";
+@import "./native.css";
+@import "../components/kit/panel-fallback.css";
+@import "./native-menu-corners.css";
+
+/* Dark follows the system unless the person chose a theme on Me: the root
+   layout sets `data-theme` on <html> from the `theme` cookie. */
+@custom-variant dark {
+  &:where([data-theme=dark], [data-theme=dark] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme=light]), :root:not([data-theme=light]) *) {
+      @slot;
+    }
+  }
+}
+
+:root {
+  --accent: #71717A;
+  --on-accent: #FAFAFA;
+  /* Legacy variable names remain for existing schedule and demo styles. */
+  --font-geist-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-geist-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Shared timing for the first-look interface rollout; see docs/DESIGN_RULES.md. */
+  --motion-enter-duration: 150ms;
+  --motion-exit-duration: 100ms;
+  --motion-press-duration: 80ms;
+  --motion-loading-delay: 150ms;
+  --motion-enter-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-exit-ease: ease-in;
+}
+
+/* Dark is charcoal, not near-black (owner, 2026-10-28: "more like Monkeytype
+   grayish"). Every dark surface and text colour is a zinc utility or a
+   var(--color-zinc-*), so the dark theme redefines the zinc ramp itself: a
+   faintly cool grey from the page (950) up to the borders (500), then warm
+   off-white text (300–50). The light theme keeps Tailwind's zinc. 950 is
+   themeColors.dark (lib/theme/colors.ts), the page tenant accents are derived
+   against; the default accent below is that derivation of #71717A. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) {
+    --accent: #AEAEB3;
+    --on-accent: #09090B;
+    --color-zinc-950: #2c2e31;
+    --color-zinc-900: #35373a;
+    --color-zinc-800: ;
+    --color-zinc-700: ;
+    --color-zinc-600: #67696c;
+    --color-zinc-500: #86888b;
+    --color-zinc-400: #adb0b3;
+    --color-zinc-300: #c1c0b8;
+    --color-zinc-200: #ceccc4;
+    --color-zinc-100: #d8d6cd;
+    --color-zinc-50: #e1e0d6;
+  }
+}
+
+:root[data-theme=dark] {
+  --accent: #AEAEB3;
+  --on-accent: #09090B;
+  --color-zinc-950: #2c2e31;
+  --color-zinc-900: #35373a;
+  --color-zinc-800: ;
+  --color-zinc-700: ;
+  --color-zinc-600: #67696c;
+  --color-zinc-500: #86888b;
+  --color-zinc-400: #adb0b3;
+  --color-zinc-300: #c1c0b8;
+  --color-zinc-200: #ceccc4;
+  --color-zinc-100: #d8d6cd;
+  --color-zinc-50: #e1e0d6;
+}
+
+@theme inline {
+  --color-accent: var(--accent);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The signed-in frame (components/shell/shell.tsx, owner decision 2026-10-29:
+   pages fit the screen, compact but comfortable). In a layer, so a page's own
+   utilities and the Schedule's module CSS still win over it. */
+@layer components {
+  /* Density, inside the frame only: sign-in, the landing, the kiosk and admin
+     keep the root scale. Headings step down everywhere; a desktop step is
+     3.5px and body text 15/22. Phones and touch screens keep 4px steps, so
+     44px targets and 16px inputs (no iOS zoom) stay. */
+  [data-shell] {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-optical-sizing: auto;
+    --text-lg: 1.0625rem;
+    --text-lg--line-height: calc(1.5 / 1.0625);
+    --text-xl: 1.125rem;
+    --text-xl--line-height: calc(1.625 / 1.125);
+    --text-2xl: 1.25rem;
+    --text-2xl--line-height: calc(1.75 / 1.25);
+    --text-3xl: 1.5rem;
+    --text-3xl--line-height: calc(2 / 1.5);
+  }
+  @media (width >= 40rem) and (not (pointer: coarse)) {
+    [data-shell] {
+      --spacing: 0.21875rem;
+      --text-base: 0.9375rem;
+      --text-base--line-height: calc(1.375 / 0.9375);
+    }
+  }
+
+  /* The viewport is the frame: the header (and the phone bottom bar) stay,
+     and the page area is the one scroller, so a long list scrolls under the
+     header instead of taking it away. --frame is the content width, centred
+     by the padding so the scrollbar sits at the window's edge. */
+  [data-shell] {
+    --gutter: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding-top: max(0.75rem, env(safe-area-inset-top));
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  @media (width >= 40rem) {
+    [data-shell] { --gutter: 2rem; }
+  }
+  @media (width < 40rem) {
+    /* The fixed bottom bar: a 56px row and its rule. */
+    [data-shell][data-bottom-bar] { padding-bottom: calc(3.5rem + 1px + env(safe-area-inset-bottom)); }
+  }
+  [data-shell] > header {
+    flex: none;
+    width: 100%;
+    padding-inline: var(--gutter);
+  }
+  [data-shell] > #main {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    /* The containing block of the absolute boxes inside (sr-only text above all), so they
+       scroll in here instead of stretching the document. */
+    position: relative;
+    /* The gap under the header is inside the scroller, so a focus ring at the top is not clipped. */
+    padding: 1rem max(var(--gutter), calc((100% - var(--frame)) / 2 + var(--gutter))) 1.5rem;
+    scroll-padding-block: 1rem;
+  }
+  @media (width < 40rem) {
+    [data-shell] > #main { padding-top: 0.5rem; padding-bottom: 1rem; }
+  }
+  /* Calendars fill the frame to its bottom edge themselves. */
+  [data-shell] > #main:has(main[data-schedule-view]) { padding-bottom: 0; }
+  /* A Tasks project fills the page area: its view scrolls and the Ask dock stays at the bottom. */
+  [data-shell] > #main:has(main[data-tasks-project]) { display: flex; flex-direction: column; padding-top: 0.5rem; padding-bottom: 0; }
+  [data-shell] > #main:has(main[data-schedule-view], main[data-wide]) { --frame: 90rem; }
+}
+
+/* Public landing page (apex host only). Spruce accent on its own wrapper so the
+   app's neutral tenant fallback above is untouched. */
+.landing {
+  --accent: #1e6650;
+  --on-accent: #fafafa;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) .landing {
+    --accent: #5fb89a;
+    --on-accent: #09090b;
+  }
+}
+
+:root[data-theme=dark] .landing {
+  --accent: #5fb89a;
+  --on-accent: #09090b;
+}
+
+.landing ::selection {
+  background: color-mix(in oklab, var(--accent) 25%, transparent);
+}
+
+/* The illustrative chat sequence enters in reading order. */
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+/* Sets that arrive one after another (sequence.tsx). Children carry --i. */
+.landing-sequence:not([data-in]) > * {
+  opacity: 0;
+}
+
+.landing-sequence[data-in] > * {
+  animation: landing-rise 520ms calc(var(--i, 0) * 260ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-sequence > * {
+    opacity: 1;
+  }
+}
+
+/* Schedule grid side panel (§4.7 permits drawer open/close; the global
+   reduced-motion reset above collapses it to instant). */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    translate: 1.5rem 0;
+  }
+}
+
+.panel-in[open] {
+  animation: panel-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Centered editor dialogs: a short entrance, suppressed by the global reduced-motion rule. */
+@keyframes popup-in {
+  from { opacity: 0; transform: scale(0.98); }
+}
+.popup-in[open] {
+  animation: popup-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* The portal's quick-actions sheet rises from the bottom edge on a phone; from
+   640 px it is a centred dialog and only fades in. */
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    translate: 0 100%;
+  }
+}
+
+.sheet-in[open] {
+  animation: panel-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (width < 40rem) {
+  .sheet-in[open] {
+    animation: sheet-in 250ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}

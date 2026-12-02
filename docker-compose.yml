@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: staatus
+      POSTGRES_USER: staatus_owner
+      POSTGRES_PASSWORD_FILE: /run/secrets/database_password
+    secrets:
+      - database_password
+    ports:
+      - "127.0.0.1:${STAATUS_DB_PORT:-55432}:5432"
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U staatus_owner -d staatus"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  data:
+secrets:
+  database_password:
+    file: .local/database-owner

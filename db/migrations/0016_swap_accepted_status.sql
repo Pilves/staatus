@@ -1,0 +1,12 @@
+-- M3-WP3. A swap has three parties and therefore two waits: the colleague the
+-- shift is offered to, then the manager (Scheduling.md §3.8, §4.4). The enum
+-- carried only one pre-decision state, so the approval queue could not tell a
+-- request the colleague has agreed to from one they have never seen, and
+-- approving the second would put a shift on somebody who never accepted it —
+-- the "partial completion must not create a schedule inconsistency" rule of
+-- §3.2.
+--
+-- `ADD VALUE` runs inside drizzle's transaction (the same shape as `0011`),
+-- which PostgreSQL allows as long as the new label is not *used* in that
+-- transaction. Nothing below uses it.
+ALTER TYPE "scheduling"."swap_status" ADD VALUE 'accepted' AFTER 'pending';

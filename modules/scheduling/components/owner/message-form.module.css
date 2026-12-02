@@ -1,0 +1,33 @@
+.send:active { translate: none; }
+.timing > summary, .template {
+  transition: opacity var(--motion-press-duration) var(--motion-enter-ease);
+}
+.timing > summary:active, .template:active:not(:disabled) { transform: scale(0.97); transition: none; }
+@supports (interactivity: inert) and selector(details::details-content) {
+  .timing::details-content {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+    pointer-events: none;
+    interactivity: inert;
+    transition: opacity var(--motion-enter-duration) var(--motion-exit-ease),
+      transform var(--motion-enter-duration) var(--motion-exit-ease),
+      content-visibility var(--motion-enter-duration) allow-discrete;
+  }
+  .timing[open]::details-content {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    interactivity: auto;
+    transition-timing-function: var(--motion-enter-ease);
+  }
+  @starting-style {
+    .timing[open]::details-content { opacity: 0; transform: translateY(-0.25rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .timing::details-content { transform: none; transition: none !important; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timing > summary, .template { transition: opacity var(--motion-press-duration) var(--motion-enter-ease) !important; }
+  .timing > summary:active, .template:active:not(:disabled) { transform: none; opacity: 0.8; }
+}

@@ -1,0 +1,8 @@
+@keyframes enter { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .details[open] > .body:not([data-absolute]), .details[open] > .body[data-absolute] > * { animation: enter var(--motion-enter-duration) var(--motion-enter-ease); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(html) .details[open] > .body:not([data-absolute]), .details[open] > .body[data-absolute] > * { animation: fade var(--motion-enter-duration) var(--motion-enter-ease) !important; }
+}

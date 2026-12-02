@@ -1,0 +1,56 @@
+/* Closed panels retain only their non-sensitive visual geometry for exit. */
+.native-panel:not([open]) > .native-panel-surface { height: var(--native-panel-exit-height, 0px); pointer-events: none; }
+
+/* Safari 18.4+ has shape, but not yet corner-shape. The outer dialog remains
+   unclipped so the filter shadow survives, and the inner flex body still scrolls. */
+@supports (clip-path: shape(from 0 0, line to 1px 1px, close)) and (not (corner-shape: squircle)) {
+  .native-panel.native-surface {
+    --panel-outline: var(--color-zinc-300);
+    overflow: visible !important;
+    border: 0;
+    border-radius: 0;
+    background: transparent !important;
+    box-shadow: none;
+    backdrop-filter: none !important;
+    filter: drop-shadow(0 0 .5px var(--panel-outline)) drop-shadow(0 16px 24px rgb(0 0 0 / .18));
+  }
+  /* Focus on the dialog itself follows the clipped material silhouette. */
+  .native-panel:focus-visible {
+    outline: none;
+    filter: drop-shadow(0 0 2px var(--accent)) drop-shadow(0 0 .5px var(--panel-outline)) drop-shadow(0 16px 24px rgb(0 0 0 / .18));
+  }
+  /* System high-contrast colors must keep a visible ring if filters are suppressed. */
+  @media (forced-colors: active) {
+    .native-panel:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  }
+  .native-panel-surface {
+    --panel-corner: var(--native-radius-large);
+    --panel-color: var(--color-zinc-50);
+    box-sizing: border-box;
+    max-height: 90dvh;
+    overflow: hidden;
+    border: 1px solid var(--color-zinc-300);
+    background: var(--panel-color);
+    clip-path: shape(from var(--panel-corner) 0,
+      line to calc(100% - var(--panel-corner)) 0,
+      curve to 100% var(--panel-corner) with 100% 0 / 100% 0,
+      line to 100% calc(100% - var(--panel-corner)),
+      curve to calc(100% - var(--panel-corner)) 100% with 100% 100% / 100% 100%,
+      line to var(--panel-corner) 100%,
+      curve to 0 calc(100% - var(--panel-corner)) with 0 100% / 0 100%,
+      line to 0 var(--panel-corner),
+      curve to var(--panel-corner) 0 with 0 0 / 0 0, close);
+  }
+  :root[data-theme=dark] .native-panel { --panel-outline: var(--color-zinc-700); }
+  :root[data-theme=dark] .native-panel-surface { --panel-color: var(--color-zinc-900); border-color: var(--color-zinc-700); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme=light]) .native-panel { --panel-outline: var(--color-zinc-700); }
+    :root:not([data-theme=light]) .native-panel-surface { --panel-color: var(--color-zinc-900); border-color: var(--color-zinc-700); }
+  }
+  @supports (backdrop-filter: blur(16px)) {
+    .native-panel-surface { background: color-mix(in srgb, var(--panel-color) 90%, transparent); backdrop-filter: blur(16px); }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .native-panel-surface { background: var(--panel-color); backdrop-filter: none; }
+  }
+}

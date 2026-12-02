@@ -1,0 +1,35 @@
+.fields {
+  opacity: 0;
+  transform: translateY(-0.25rem);
+  pointer-events: none;
+  transition: opacity var(--motion-exit-duration) var(--motion-exit-ease), transform var(--motion-exit-duration) var(--motion-exit-ease);
+}
+.fields[data-open='true'] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-duration: var(--motion-enter-duration);
+  transition-timing-function: var(--motion-enter-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fields {
+    transform: none;
+    transition: opacity var(--motion-exit-duration) var(--motion-exit-ease) !important;
+  }
+  .fields[data-open='true'] {
+    transition: opacity var(--motion-enter-duration) var(--motion-enter-ease) !important;
+  }
+}
+.fields:empty { position: absolute; }
+.selection {
+  opacity: 0;
+  transition: opacity var(--motion-exit-duration) var(--motion-exit-ease);
+}
+.selection[data-selected='true'] {
+  opacity: 1;
+  transition: opacity var(--motion-enter-duration) var(--motion-enter-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .selection { transition: opacity var(--motion-exit-duration) var(--motion-exit-ease) !important; }
+  .selection[data-selected='true'] { transition: opacity var(--motion-enter-duration) var(--motion-enter-ease) !important; }
+}

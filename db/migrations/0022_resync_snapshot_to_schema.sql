@@ -1,0 +1,11 @@
+-- No DDL on purpose. This migration exists to carry meta/0022_snapshot.json,
+-- the first snapshot since 0008 serialised from db/schema/*.ts instead of
+-- copied from its predecessor (M5-WP1, ADR 0013). Everything drizzle-kit
+-- wanted to emit against the stale snapshot -- the notification_channel_
+-- preference type, the 'superseded' and 'accepted' enum values, business_logo,
+-- employee.compulsory_education and the five user columns -- was already
+-- applied by the hand-written 0011-0019, so re-emitting it here would fail on
+-- every database that has run them.
+--
+-- Migrations stay hand-written SQL. db:generate is a scaffold: it cannot emit
+-- RLS policies, grants, triggers, exclusion constraints or pg-boss queues.

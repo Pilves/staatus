@@ -1,0 +1,88 @@
+.enter {
+  animation: enter var(--motion-enter-duration) var(--motion-enter-ease) both;
+}
+@keyframes enter { from { opacity: 0; transform: translateY(4px); } }
+
+.dialog {
+  opacity: 0;
+  transform: scale(0.98);
+  pointer-events: none;
+  transition: opacity var(--motion-exit-duration) var(--motion-exit-ease),
+    transform var(--motion-exit-duration) var(--motion-exit-ease),
+    display var(--motion-exit-duration) allow-discrete,
+    overlay var(--motion-exit-duration) allow-discrete;
+}
+.dialog[open], .dialog:popover-open {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-duration: var(--motion-enter-duration);
+  transition-timing-function: var(--motion-enter-ease);
+}
+.dialog:not([open])::backdrop { pointer-events: none; }
+@starting-style {
+  .dialog[open], .dialog:popover-open { opacity: 0; transform: scale(0.98); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .enter { animation: enterOpacity var(--motion-enter-duration) var(--motion-enter-ease) both !important; }
+  .dialog {
+    transform: none;
+    transition: opacity var(--motion-exit-duration) var(--motion-exit-ease),
+      display var(--motion-exit-duration) allow-discrete,
+      overlay var(--motion-exit-duration) allow-discrete !important;
+  }
+  .dialog[open], .dialog:popover-open {
+    transition-duration: var(--motion-enter-duration) !important;
+    transition-timing-function: var(--motion-enter-ease) !important;
+  }
+  @starting-style { .dialog[open], .dialog:popover-open { opacity: 0; transform: none; } }
+}
+@keyframes enterOpacity { from { opacity: 0; } }
+
+/* Delay the visual indicator, not the request or its accessible busy state. */
+.loading {
+  animation: enterOpacity var(--motion-enter-duration) var(--motion-enter-ease) var(--motion-loading-delay) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading { animation: enterOpacity var(--motion-enter-duration) var(--motion-enter-ease) var(--motion-loading-delay) both !important; }
+}
+.done {
+  transform: scale(0.7);
+  opacity: 0;
+  transition: transform var(--motion-exit-duration) var(--motion-exit-ease), opacity var(--motion-exit-duration) var(--motion-exit-ease);
+}
+.done[data-done] {
+  transform: none;
+  opacity: 1;
+  transition-duration: var(--motion-enter-duration);
+  transition-timing-function: var(--motion-enter-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .done { transform: none; transition: opacity var(--motion-exit-duration) var(--motion-exit-ease) !important; }
+  .done[data-done] { transition: opacity var(--motion-enter-duration) var(--motion-enter-ease) !important; }
+}
+
+.surface button {
+  transition: transform var(--motion-press-duration) var(--motion-enter-ease), opacity var(--motion-press-duration) var(--motion-enter-ease);
+}
+.surface button:active:not(:disabled) { transform: scale(0.98); }
+@media (prefers-reduced-motion: reduce) {
+  .surface button { transition: opacity var(--motion-press-duration) var(--motion-enter-ease) !important; }
+  .surface button:active:not(:disabled) { transform: none; translate: none; opacity: 0.8; }
+}
+
+/* Native disclosure stays keyboard- and no-JS-operable; unsupported browsers hard-cut. */
+.recurrenceActions::details-content {
+  opacity: 0; transform: translateY(-.25rem); pointer-events: none;
+  transition: opacity var(--motion-exit-duration) var(--motion-exit-ease), transform var(--motion-exit-duration) var(--motion-exit-ease), content-visibility var(--motion-exit-duration) allow-discrete;
+}
+.recurrenceActions[open]::details-content {
+  opacity: 1; transform: none; pointer-events: auto;
+  transition-duration: var(--motion-enter-duration); transition-timing-function: var(--motion-enter-ease);
+}
+@starting-style { .recurrenceActions[open]::details-content { opacity: 0; transform: translateY(-.25rem); } }
+@media (prefers-reduced-motion: reduce) {
+  .recurrenceActions::details-content { transform: none; transition: opacity var(--motion-exit-duration) var(--motion-exit-ease), content-visibility var(--motion-exit-duration) allow-discrete !important; }
+  .recurrenceActions[open]::details-content { transition-duration: var(--motion-enter-duration) !important; }
+  @starting-style { .recurrenceActions[open]::details-content { opacity: 0; transform: none; } }
+}

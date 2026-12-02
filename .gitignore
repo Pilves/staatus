@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.local/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+coverage/
+public/licenses/npm-dependencies.txt

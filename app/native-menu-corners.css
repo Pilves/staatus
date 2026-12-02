@@ -1,0 +1,50 @@
+/* The outer popover stays unclipped so its shadow remains outside the
+   continuous inner material. Only geometry survives a closed exit. */
+@supports (clip-path: shape(from 0 0, line to 1px 1px, close)) and (not (corner-shape: squircle)) {
+  .native-menu.native-surface {
+    --native-outline: var(--color-zinc-300);
+    overflow: visible !important;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: transparent !important;
+    box-shadow: none;
+    backdrop-filter: none !important;
+    filter: drop-shadow(0 0 .5px var(--native-outline)) drop-shadow(0 16px 24px rgb(0 0 0 / .18));
+  }
+  .native-menu-surface {
+    --native-corner: var(--native-radius-medium);
+    --native-fill: var(--color-zinc-50);
+    box-sizing: border-box;
+    background: var(--native-fill);
+    clip-path: shape(from var(--native-corner) 0,
+      line to calc(100% - var(--native-corner)) 0,
+      curve to 100% var(--native-corner) with 100% 0 / 100% 0,
+      line to 100% calc(100% - var(--native-corner)),
+      curve to calc(100% - var(--native-corner)) 100% with 100% 100% / 100% 100%,
+      line to var(--native-corner) 100%,
+      curve to 0 calc(100% - var(--native-corner)) with 0 100% / 0 100%,
+      line to 0 var(--native-corner),
+      curve to var(--native-corner) 0 with 0 0 / 0 0, close);
+  }
+  .native-menu-surface { max-height: inherit; overflow-y: auto; overscroll-behavior: contain; padding: .25rem; }
+  .native-menu:not(:popover-open) .native-menu-surface {
+    width: var(--native-exit-width, auto);
+    height: var(--native-exit-height, auto);
+  }
+  :root[data-theme=dark] .native-menu.native-surface { --native-outline: var(--color-zinc-700); }
+  :root[data-theme=dark] .native-menu-surface { --native-fill: var(--color-zinc-900); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme=light]) .native-menu.native-surface { --native-outline: var(--color-zinc-700); }
+    :root:not([data-theme=light]) .native-menu-surface { --native-fill: var(--color-zinc-900); }
+  }
+  @supports (backdrop-filter: blur(16px)) {
+    .native-menu-surface {
+      background: color-mix(in srgb, var(--native-fill) 90%, transparent);
+      backdrop-filter: blur(16px);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .native-menu-surface { background: var(--native-fill); backdrop-filter: none; }
+  }
+}

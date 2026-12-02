@@ -1,0 +1,39 @@
+.action {
+  transition: transform var(--motion-press-duration) var(--motion-enter-ease), opacity var(--motion-press-duration) var(--motion-enter-ease);
+}
+.action:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) {
+  .action { transition: opacity var(--motion-press-duration) var(--motion-enter-ease) !important; }
+  .action:active { transform: none; opacity: 0.8; }
+}
+
+/* Native disclosure keeps keyboard and no-JavaScript behavior. */
+.details::details-content {
+  --disclosure-duration: calc(var(--motion-enter-duration) * 0.8);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--disclosure-duration) var(--motion-exit-ease), content-visibility var(--disclosure-duration) allow-discrete;
+}
+.details[open]::details-content {
+  --disclosure-duration: var(--motion-enter-duration);
+  opacity: 1;
+  pointer-events: auto;
+  transition-timing-function: var(--motion-enter-ease);
+}
+@starting-style { .details[open]::details-content { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .details::details-content {
+    transition: opacity var(--disclosure-duration) var(--motion-exit-ease), content-visibility var(--disclosure-duration) allow-discrete !important;
+  }
+  .details[open]::details-content { transition-timing-function: var(--motion-enter-ease) !important; }
+}
+
+.weekScroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.weekScroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.weekScroll table { min-width: 420px; }
+@media (max-width: 639px) {
+  .rowHeader { position: sticky; left: 0; z-index: 1; }
+}
+
+.details > summary { list-style: none; }
+.details > summary::-webkit-details-marker { display: none; }

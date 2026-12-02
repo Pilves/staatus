@@ -1,0 +1,53 @@
+.trigger {
+}
+.trigger:active { transform: scale(var(--native-press-scale)); }
+
+/* Only an empty, non-interactive surface remains after a decision. */
+.rowExit {
+  position: absolute;
+  pointer-events: none;
+  background: var(--color-zinc-200);
+  border-radius: var(--native-radius-small);
+  animation: rowExit var(--motion-exit-duration) var(--motion-exit-ease) forwards;
+}
+@keyframes rowExit { from { opacity: 0.35; } to { opacity: 0; } }
+
+.dialog {
+  opacity: 0;
+  transform: scale(0.98);
+  pointer-events: none;
+  transition: opacity var(--motion-exit-duration) var(--motion-exit-ease),
+    transform var(--motion-exit-duration) var(--motion-exit-ease),
+    display var(--motion-exit-duration) allow-discrete,
+    overlay var(--motion-exit-duration) allow-discrete;
+}
+.dialog[open] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-duration: var(--motion-enter-duration);
+  transition-timing-function: var(--motion-enter-ease);
+}
+.dialog:not([open])::backdrop { pointer-events: none; }
+@starting-style {
+  .dialog[open] { opacity: 0; transform: scale(0.98); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rowExit { animation: rowExit var(--motion-exit-duration) var(--motion-exit-ease) forwards !important; }
+  .trigger { transition: opacity var(--motion-press-duration) var(--motion-enter-ease) !important; }
+  .trigger:active { transform: none; opacity: 0.8; }
+  .dialog {
+    transform: none;
+    transition: opacity var(--motion-exit-duration) var(--motion-exit-ease),
+      display var(--motion-exit-duration) allow-discrete,
+      overlay var(--motion-exit-duration) allow-discrete !important;
+  }
+  .dialog[open] {
+    transition: opacity var(--motion-enter-duration) var(--motion-enter-ease),
+      display var(--motion-enter-duration) allow-discrete,
+      overlay var(--motion-enter-duration) allow-discrete !important;
+  }
+  @starting-style {
+    .dialog[open] { opacity: 0; transform: none; }
+  }
+}

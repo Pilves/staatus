@@ -1,0 +1,66 @@
+.disclosure::details-content {
+  opacity: 0;
+  transform: translateY(-0.25rem);
+  pointer-events: none;
+  transition: opacity var(--motion-exit-duration) var(--motion-exit-ease),
+    transform var(--motion-exit-duration) var(--motion-exit-ease),
+    content-visibility var(--motion-exit-duration) allow-discrete;
+}
+.disclosure[open]::details-content {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-duration: var(--motion-enter-duration);
+  transition-timing-function: var(--motion-enter-ease);
+}
+@starting-style {
+  .disclosure[open]::details-content { opacity: 0; transform: translateY(-0.25rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .disclosure::details-content {
+    transform: none;
+    transition: opacity var(--motion-exit-duration) var(--motion-exit-ease),
+      content-visibility var(--motion-exit-duration) allow-discrete !important;
+  }
+  .disclosure[open]::details-content {
+    transition: opacity var(--motion-enter-duration) var(--motion-enter-ease),
+      content-visibility var(--motion-enter-duration) allow-discrete !important;
+  }
+  @starting-style {
+    .disclosure[open]::details-content { opacity: 0; transform: none; }
+  }
+}
+.dayTrigger {
+  transition: transform var(--motion-press-duration) var(--motion-enter-ease), opacity var(--motion-press-duration) var(--motion-enter-ease);
+}
+
+/* Keep the picker opaque throughout motion so the calendar cannot show through.
+   Native details remain usable without script; engines lacking inert close immediately. */
+@supports (interactivity: inert) and selector(details::details-content) {
+  .headerDisclosure::details-content {
+    position: relative;
+    z-index: 20;
+    transform: translateY(-0.25rem);
+    pointer-events: none;
+    interactivity: inert;
+    transition: transform var(--motion-enter-duration) var(--motion-exit-ease),
+      content-visibility var(--motion-enter-duration) allow-discrete;
+  }
+  .headerDisclosure[open]::details-content {
+    transform: none;
+    pointer-events: auto;
+    interactivity: auto;
+    transition-timing-function: var(--motion-enter-ease);
+  }
+  @starting-style {
+    .headerDisclosure[open]::details-content { transform: translateY(-0.25rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .headerDisclosure::details-content { transform: none; transition: none !important; }
+  }
+}
+.dayTrigger:active { transform: scale(0.98); }
+@media (prefers-reduced-motion: reduce) {
+  .dayTrigger { transition: opacity var(--motion-press-duration) var(--motion-enter-ease) !important; }
+  .dayTrigger:active { transform: none; opacity: 0.8; }
+}

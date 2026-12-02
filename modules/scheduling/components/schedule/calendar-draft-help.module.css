@@ -1,0 +1,21 @@
+.help { display: inline-flex; flex: none; }
+.help .button {
+  min-height: 32px; min-width: 32px; padding: 4px;
+  color: var(--muted); border-radius: 50%;
+}
+.help .button[aria-expanded='true'] { color: var(--accent); background: var(--surface); }
+.note {
+  position: fixed; margin: 0; width: 288px; max-width: calc(100vw - 24px);
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); color: var(--color-zinc-900); font-size: 0.8125rem; line-height: 1.5;
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--color-zinc-950) 12%, transparent);
+}
+:global(:root[data-theme='dark']) .note { color: var(--color-zinc-100); }
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) .note { color: var(--color-zinc-100); }
+}
+@media (max-width: 700px) { .help .button { min-height: 44px; min-width: 44px; } }
+
+.note:popover-open { transition: opacity var(--motion-enter-duration) var(--motion-enter-ease); }
+@starting-style { .note:popover-open { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { :global(html) .note:popover-open { transition: opacity var(--motion-enter-duration) var(--motion-enter-ease) !important; } }

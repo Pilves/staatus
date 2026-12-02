@@ -1,0 +1,43 @@
+.trigger {
+  transition: transform var(--motion-press-duration) var(--motion-enter-ease), opacity var(--motion-press-duration) var(--motion-enter-ease);
+}
+.trigger:active { transform: scale(0.98); }
+
+.dialog {
+  opacity: 0;
+  transform: translateY(0.5rem);
+  pointer-events: none;
+  transition: opacity var(--motion-exit-duration) var(--motion-exit-ease),
+    transform var(--motion-exit-duration) var(--motion-exit-ease),
+    display var(--motion-exit-duration) allow-discrete,
+    overlay var(--motion-exit-duration) allow-discrete;
+}
+.dialog[open] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-duration: var(--motion-enter-duration);
+  transition-timing-function: var(--motion-enter-ease);
+}
+.dialog:not([open])::backdrop { pointer-events: none; }
+@starting-style {
+  .dialog[open] { opacity: 0; transform: translateY(0.5rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trigger { transition: opacity var(--motion-press-duration) var(--motion-enter-ease) !important; }
+  .trigger:active { transform: none; opacity: 0.8; }
+  .dialog {
+    transform: none;
+    transition: opacity var(--motion-exit-duration) var(--motion-exit-ease),
+      display var(--motion-exit-duration) allow-discrete,
+      overlay var(--motion-exit-duration) allow-discrete !important;
+  }
+  .dialog[open] {
+    transition: opacity var(--motion-enter-duration) var(--motion-enter-ease),
+      display var(--motion-enter-duration) allow-discrete,
+      overlay var(--motion-enter-duration) allow-discrete !important;
+  }
+  @starting-style {
+    .dialog[open] { opacity: 0; transform: none; }
+  }
+}

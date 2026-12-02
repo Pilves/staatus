@@ -1,0 +1,76 @@
+.dayButton.dayButton.dayButton {
+  position: relative; display: flex; flex-direction: column; gap: 0;
+  width: 100%; min-height: 58px; padding: 4px 6px; border-radius: 0;
+  background: transparent; color: inherit; font-weight: inherit;
+}
+.dayButton.dayButton.dayButton:hover { background: color-mix(in srgb, var(--line) 60%, var(--surface)); }
+.dayButton.dayButton.dayButton:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.plus { position: absolute; right: 4px; bottom: 4px; opacity: 0; color: var(--muted); --cue-enter: min(120ms, var(--motion-enter-duration)); transition: opacity calc(var(--cue-enter) * 0.8) var(--motion-exit-ease); }
+@media (hover: hover) and (pointer: fine) {
+  .dayButton:hover .plus { opacity: .8; transition-duration: var(--cue-enter); transition-timing-function: var(--motion-enter-ease); }
+}
+.dayButton:focus-visible .plus { opacity: .8; transition-duration: 0s; }
+.dot { position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.dialog {
+  --line: var(--color-zinc-200); --surface: var(--color-zinc-50); --muted: var(--color-zinc-600);
+  margin: auto; padding: 0; width: min(440px, calc(100vw - 24px)); max-height: 90dvh; overflow: auto;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--color-zinc-900); font-size: .875rem;
+}
+.dialog::backdrop { background: color-mix(in srgb, var(--color-zinc-950) 35%, transparent); backdrop-filter: blur(3px); }
+.dialog header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; gap: 12px; border-bottom: 1px solid var(--line); }
+.dialog h2 { font-family: var(--font-geist-mono), monospace; font-size: .9375rem; font-weight: 500; }
+.dialog button { cursor: pointer; min-height: 40px; padding: 8px 12px; border-radius: 7px; }
+.dialog header button { padding: 8px; }
+.dialog button:hover { background: var(--line); }
+.dialog button:disabled { opacity: .55; cursor: default; }
+.dialog :is(button, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.content { display: grid; gap: 24px; padding: 18px; }
+.content form { min-width: 0; }
+.content label, .history h3 { display: block; font-weight: 500; margin-bottom: 10px; }
+.content textarea { display: block; width: 100%; resize: vertical; min-height: 110px; max-height: 45vh; padding: 10px 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
+.audience, .status { color: var(--muted); font-size: .75rem; margin: 8px 0; }
+.status:empty { display: none; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.actions button { border: 1px solid var(--line); }
+.dialog .primary, .dialog .primary:hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 500; }
+.dialog .retry { text-decoration: underline; padding-inline: 4px; }
+.history { min-width: 0; border-top: 1px solid var(--line); padding-top: 18px; }
+.history ol { list-style: none; padding: 0; margin: 0; }
+.history li + li { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+.history p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.history time { display: block; color: var(--muted); font-size: .7rem; margin-top: 7px; font-family: var(--font-geist-mono), monospace; }
+@media (min-width: 701px) {
+  .withNotes { width: min(760px, calc(100vw - 48px)); }
+  .withNotes .content { grid-template-columns: 1fr 1fr; }
+  .history { border-top: 0; padding-top: 0; border-left: 1px solid var(--line); padding-left: 24px; }
+}
+@media (max-width: 700px) { .dialog button { min-height: 44px; } .plus { opacity: .6; } }
+:global(:root[data-theme='dark']) .dialog { --line: var(--color-zinc-800); --surface: var(--color-zinc-950); --muted: var(--color-zinc-400); color: var(--color-zinc-100); }
+@media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .dialog { --line: var(--color-zinc-800); --surface: var(--color-zinc-950); --muted: var(--color-zinc-400); color: var(--color-zinc-100); } }
+@media (prefers-reduced-motion: reduce) { .plus { transition: none !important; } }
+
+.editorHeading { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+.editorHeading label { margin: 0; }
+.symbols { display: flex; gap: 2px; }
+.dialog .symbols button { padding: 4px; width: 32px; min-height: 32px; font-size: 1rem; }
+@media (min-width: 701px) { .dayButton.dayButton.dayButton { min-height: 52px; } }
+@media (max-width: 700px) { .dialog .symbols button { width: 36px; min-height: 44px; } }
+
+@media (max-width: 700px) { .dayButton.dayButton.dayButton { min-height: 44px; padding: 2px 4px; } }
+
+@media (max-width: 700px) { .plus { display: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] { transition: opacity var(--motion-enter-duration) var(--motion-enter-ease), transform var(--motion-enter-duration) var(--motion-enter-ease); }
+  @starting-style { .dialog[open] { opacity: 0; transform: scale(.96); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(html) .dialog[open] { transition: opacity var(--motion-enter-duration) var(--motion-enter-ease) !important; }
+  @starting-style { :global(html) .dialog[open] { opacity: 0; } }
+}
+
+@keyframes statusEnter { from { opacity: 0; transform: translateY(2px); } }
+@keyframes statusFade { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) { .statusText, .history li { display: block; animation: statusEnter var(--motion-enter-duration) var(--motion-enter-ease); } }
+@media (prefers-reduced-motion: reduce) { :global(html) .statusText, :global(html) .history li { display: block; animation: statusFade var(--motion-enter-duration) var(--motion-enter-ease) !important; } }

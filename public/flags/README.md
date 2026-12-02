@@ -1,0 +1,1 @@
+United Kingdom and Estonia flags from https://github.com/lipis/flag-icons (4x3 SVG assets), distributed under the included MIT license. Stored locally so language controls do not depend on emoji fonts or third-party requests.

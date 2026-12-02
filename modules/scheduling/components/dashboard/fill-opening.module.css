@@ -1,0 +1,73 @@
+.action {
+  transition: transform var(--motion-press-duration) var(--motion-enter-ease), opacity var(--motion-press-duration) var(--motion-enter-ease);
+}
+.action:active:not(:disabled) { transform: scale(0.98); }
+
+/* Keep the top-layer dialog visible during its short, non-blocking exit. */
+.confirm {
+  opacity: 0;
+  transform: translateY(0.375rem);
+  transition: opacity var(--motion-exit-duration) var(--motion-exit-ease),
+    transform var(--motion-exit-duration) var(--motion-exit-ease),
+    display var(--motion-exit-duration) allow-discrete,
+    overlay var(--motion-exit-duration) allow-discrete;
+  pointer-events: none;
+}
+
+.confirm[open] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-duration: var(--motion-enter-duration);
+  transition-timing-function: var(--motion-enter-ease);
+}
+.confirm:not([open])::backdrop { pointer-events: none; }
+
+.candidates {
+  display: none;
+  opacity: 0;
+  transform: translateY(0.375rem);
+  transition: opacity var(--motion-exit-duration) var(--motion-exit-ease),
+    transform var(--motion-exit-duration) var(--motion-exit-ease),
+    display var(--motion-exit-duration) allow-discrete;
+  pointer-events: none;
+}
+
+.candidates[data-open='true'] {
+  display: block;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-duration: var(--motion-enter-duration);
+  transition-timing-function: var(--motion-enter-ease);
+}
+
+@starting-style {
+  .confirm[open] {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+  .candidates[data-open='true'] {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action { transition: opacity var(--motion-press-duration) var(--motion-enter-ease) !important; }
+  .action:active:not(:disabled) { transform: none; opacity: 0.8; }
+  .confirm, .candidates {
+    transform: none;
+    transition: opacity var(--motion-exit-duration) var(--motion-exit-ease),
+      display var(--motion-exit-duration) allow-discrete,
+      overlay var(--motion-exit-duration) allow-discrete !important;
+  }
+  .confirm[open], .candidates[data-open='true'] {
+    transition: opacity var(--motion-enter-duration) var(--motion-enter-ease),
+      display var(--motion-enter-duration) allow-discrete,
+      overlay var(--motion-enter-duration) allow-discrete !important;
+  }
+  @starting-style {
+    .confirm[open], .candidates[data-open='true'] { opacity: 0; transform: none; }
+  }
+}

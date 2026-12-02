@@ -1,0 +1,10 @@
+.enter { animation: enter var(--motion-enter-duration) var(--motion-enter-ease) both; }
+@keyframes enter { from { opacity: 0; transform: translateY(4px); } }
+.surface button { transition: transform var(--motion-press-duration) var(--motion-enter-ease), opacity var(--motion-press-duration) var(--motion-enter-ease); }
+.surface button:active:not(:disabled) { transform: scale(.98); }
+@media (prefers-reduced-motion: reduce) {
+  .enter { animation: fade var(--motion-enter-duration) var(--motion-enter-ease) both !important; }
+  .surface button { transition: opacity var(--motion-press-duration) var(--motion-enter-ease) !important; }
+  .surface button:active:not(:disabled) { transform: none; translate: none; opacity: .8; }
+}
+@keyframes fade { from { opacity: 0; } }

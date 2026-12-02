@@ -1,0 +1,36 @@
+.surface :is(button, a, summary) {
+  transition: transform var(--motion-press-duration) var(--motion-enter-ease), opacity var(--motion-press-duration) var(--motion-enter-ease);
+}
+.surface :is(button:not(:disabled), a, summary):active { transform: scale(0.98); }
+.surface details[data-people-motion]::details-content {
+  opacity: 0;
+  transform: translateY(-0.25rem);
+  pointer-events: none;
+  transition: opacity var(--motion-exit-duration) var(--motion-exit-ease),
+    transform var(--motion-exit-duration) var(--motion-exit-ease),
+    content-visibility var(--motion-exit-duration) allow-discrete;
+}
+.surface details[data-people-motion][open]::details-content {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-duration: var(--motion-enter-duration);
+  transition-timing-function: var(--motion-enter-ease);
+}
+@starting-style {
+  .surface details[data-people-motion][open]::details-content { opacity: 0; transform: translateY(-0.25rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .surface :is(button, a, summary) { transition: opacity var(--motion-press-duration) var(--motion-enter-ease) !important; }
+  .surface :is(button:not(:disabled), a, summary):active { transform: none; opacity: 0.8; }
+  .surface details[data-people-motion]::details-content {
+    transform: none;
+    transition: opacity var(--motion-exit-duration) var(--motion-exit-ease),
+      content-visibility var(--motion-exit-duration) allow-discrete !important;
+  }
+  .surface details[data-people-motion][open]::details-content {
+    transition: opacity var(--motion-enter-duration) var(--motion-enter-ease),
+      content-visibility var(--motion-enter-duration) allow-discrete !important;
+  }
+  @starting-style { .surface details[data-people-motion][open]::details-content { opacity: 0; transform: none; } }
+}

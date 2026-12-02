@@ -1,0 +1,196 @@
+/* The shape vocabulary is shared by adopted native surfaces. */
+:root {
+  --native-radius-small: 8px;
+  --native-radius-medium: 14px;
+  --native-radius-large: 20px;
+  --native-radius-sheet: 28px;
+  --native-press-scale: 0.97;
+  --native-menu-enter: 200ms;
+  --native-menu-exit: 160ms;
+  --native-spring-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --native-overlay-retain: 1s;
+  --native-material-shadow: 0 16px 48px rgb(0 0 0 / 0.18), 0 1px 4px rgb(0 0 0 / 0.12);
+}
+
+/* Opaque is the supported fallback when translucency or continuous corners are unavailable. */
+.native-surface {
+  border-radius: var(--native-radius-large);
+  background: var(--color-zinc-50);
+  box-shadow: var(--native-material-shadow);
+}
+.native-sheet { border-radius: var(--native-radius-sheet) var(--native-radius-sheet) 0 0; }
+.native-menu { border-radius: var(--native-radius-medium); }
+@media (width >= 40rem) { .native-sheet { border-radius: var(--native-radius-large); } }
+@supports (corner-shape: squircle) {
+  .native-surface { corner-shape: squircle; }
+}
+@supports (backdrop-filter: blur(16px)) {
+  .native-surface {
+    background: color-mix(in srgb, var(--color-zinc-50) 90%, transparent);
+    backdrop-filter: blur(16px);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .native-surface { background: var(--color-zinc-50); backdrop-filter: none; }
+}
+[data-native-press]:active { transform: scale(var(--native-press-scale)); }
+@media (prefers-reduced-motion: reduce) { [data-native-press]:active { transform: none; opacity: 0.8; } }
+
+/* Only display/overlay are timed here: the physical driver owns transform and opacity. */
+.native-driven {
+  transition: display var(--native-overlay-retain) allow-discrete, overlay var(--native-overlay-retain) allow-discrete;
+}
+.native-driven:not([open]) { pointer-events: none; }
+.native-driven::backdrop { opacity: 1; transition: opacity var(--native-menu-exit) ease-in; }
+.native-driven:not([open])::backdrop { opacity: 0; pointer-events: none; }
+.native-sheet:not([open]) > .native-sheet-surface { height: var(--native-sheet-exit-height, 0px); overflow: hidden; pointer-events: none; }
+.native-sheet-handle { touch-action: none; cursor: grab; }
+.native-sheet-handle:active { cursor: grabbing; }
+
+@media (prefers-reduced-motion: reduce) {
+  .native-driven { transition: display var(--native-overlay-retain) allow-discrete, overlay var(--native-overlay-retain) allow-discrete !important; }
+}
+
+[data-native-stage] { transform-origin: center top; }
+[data-shell] > header { position: relative; }
+.native-large-title { letter-spacing: -0.025em; }
+.native-collapsed-title {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  pointer-events: none;
+  text-overflow: ellipsis;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity 200ms ease-out, transform 200ms ease-out;
+}
+.native-collapsed-title[data-visible='true'] { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .native-collapsed-title { transform: none; transition: opacity 200ms ease-out !important; }
+}
+:root[data-theme=dark] .native-surface { background: var(--color-zinc-900); }
+@supports (backdrop-filter: blur(16px)) {
+  :root[data-theme=dark] .native-surface { background: color-mix(in srgb, var(--color-zinc-900) 90%, transparent); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root[data-theme=dark] .native-surface { background: var(--color-zinc-900); }
+}
+.native-large-title { font-size: 2rem; line-height: 1.1; }
+@keyframes native-row-enter {
+  from { transform: translateY(3px); }
+  to { transform: none; }
+}
+/* Rows stay visible and interactive while waiting for their turn. */
+.native-menu:popover-open li { animation: native-row-enter 180ms ease-out backwards; }
+.native-menu:popover-open li:nth-child(2) { animation-delay: 30ms; }
+.native-menu:popover-open li:nth-child(3) { animation-delay: 60ms; }
+.native-menu:popover-open li:nth-child(4) { animation-delay: 90ms; }
+.native-menu:popover-open li:nth-child(5) { animation-delay: 120ms; }
+.native-menu:popover-open li:nth-child(6) { animation-delay: 150ms; }
+.native-menu:popover-open li:nth-child(7) { animation-delay: 180ms; }
+.native-menu:popover-open li:nth-child(8) { animation-delay: 210ms; }
+.native-menu:popover-open li:nth-child(9) { animation-delay: 240ms; }
+.native-menu:popover-open li:nth-child(10) { animation-delay: 270ms; }
+.native-menu:popover-open li:nth-child(11) { animation-delay: 300ms; }
+.native-menu:popover-open li:nth-child(12) { animation-delay: 330ms; }
+.native-menu:popover-open li:nth-child(13) { animation-delay: 360ms; }
+.native-menu:popover-open li:nth-child(14) { animation-delay: 390ms; }
+.native-menu:popover-open li:nth-child(15) { animation-delay: 420ms; }
+.native-menu:popover-open li:nth-child(16) { animation-delay: 450ms; }
+.native-menu:popover-open li:nth-child(17) { animation-delay: 480ms; }
+.native-menu:popover-open li:nth-child(18) { animation-delay: 510ms; }
+.native-menu:popover-open li:nth-child(19) { animation-delay: 540ms; }
+.native-menu:popover-open li:nth-child(20) { animation-delay: 570ms; }
+.native-menu:popover-open li:nth-child(n+21) { animation-delay: 600ms; }
+.native-sheet-handle[data-dragging='true'] > span { transform: scaleY(1.12); }
+.native-disclosure-icons { display: grid; }
+.native-disclosure-icons > * { grid-area: 1 / 1; transition: opacity 160ms ease-in-out, filter 160ms ease-in-out; }
+.native-disclosure-open, .group[open] .native-disclosure-closed { opacity: 0; filter: blur(1px); }
+.group[open] .native-disclosure-open { opacity: 1; filter: none; }
+@keyframes native-reveal { from { mask-size: 100% 0%; opacity: 0.7; } to { mask-size: 100% 100%; opacity: 1; } }
+.group[open] .native-disclosure-reveal { mask-image: linear-gradient(#000, #000); mask-repeat: no-repeat; animation: native-reveal 200ms ease-out; }
+@keyframes native-success-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+.native-success-pulse { animation: native-success-pulse 240ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .native-menu:popover-open li, .native-disclosure-reveal, .native-success-pulse { animation: none; }
+  .native-sheet-handle[data-dragging='true'] > span { transform: none; }
+  .native-disclosure-icons > * { transition: opacity 160ms ease-in-out !important; filter: none !important; }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) .native-surface { background: var(--color-zinc-900); }
+  @supports (backdrop-filter: blur(16px)) {
+    :root:not([data-theme=light]) .native-surface { background: color-mix(in srgb, var(--color-zinc-900) 90%, transparent); }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    :root:not([data-theme=light]) .native-surface { background: var(--color-zinc-900); }
+  }
+}
+
+/* Safari 18.4+ can draw a continuous cubic with shape, even when the
+   corner-shape property is absent. Clip only the inner scrolling surface;
+   the native top-layer dialog stays unclipped, so its shadow remains outside. */
+@supports (clip-path: shape(from 0 0, line to 1px 1px, close)) and (not (corner-shape: squircle)) {
+  .native-sheet.native-surface {
+    --sheet-outline: var(--color-zinc-300);
+    overflow: visible !important;
+    border: 0;
+    border-radius: 0;
+    background: transparent !important;
+    box-shadow: none;
+    backdrop-filter: none !important;
+    filter: drop-shadow(0 0 .5px var(--sheet-outline)) drop-shadow(0 16px 24px rgb(0 0 0 / .18));
+  }
+  .native-sheet:focus-visible {
+    outline: none;
+    filter: drop-shadow(0 0 2px var(--accent)) drop-shadow(0 0 .5px var(--sheet-outline)) drop-shadow(0 16px 24px rgb(0 0 0 / .18));
+  }
+  @media (forced-colors: active) {
+    .native-sheet:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  }
+  .native-sheet-surface {
+    --sheet-corner: var(--native-radius-sheet);
+    --sheet-color: var(--color-zinc-50);
+    box-sizing: border-box;
+    max-height: 90dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--color-zinc-300);
+    background: var(--sheet-color);
+    clip-path: shape(from var(--sheet-corner) 0,
+      line to calc(100% - var(--sheet-corner)) 0,
+      curve to 100% var(--sheet-corner) with 100% 0 / 100% 0,
+      line to 100% 100%, line to 0 100%,
+      line to 0 var(--sheet-corner),
+      curve to var(--sheet-corner) 0 with 0 0 / 0 0, close);
+  }
+  :root[data-theme=dark] .native-sheet { --sheet-outline: var(--color-zinc-700); }
+  :root[data-theme=dark] .native-sheet-surface { --sheet-color: var(--color-zinc-900); border-color: var(--color-zinc-700); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme=light]) .native-sheet { --sheet-outline: var(--color-zinc-700); }
+    :root:not([data-theme=light]) .native-sheet-surface { --sheet-color: var(--color-zinc-900); border-color: var(--color-zinc-700); }
+  }
+  @supports (backdrop-filter: blur(16px)) {
+    .native-sheet-surface { background: color-mix(in srgb, var(--sheet-color) 90%, transparent); backdrop-filter: blur(16px); }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .native-sheet-surface { background: var(--sheet-color); backdrop-filter: none; }
+  }
+  @media (width >= 40rem) {
+    .native-sheet-surface {
+      --sheet-corner: var(--native-radius-large);
+      clip-path: shape(from var(--sheet-corner) 0,
+        line to calc(100% - var(--sheet-corner)) 0,
+        curve to 100% var(--sheet-corner) with 100% 0 / 100% 0,
+        line to 100% calc(100% - var(--sheet-corner)),
+        curve to calc(100% - var(--sheet-corner)) 100% with 100% 100% / 100% 100%,
+        line to var(--sheet-corner) 100%,
+        curve to 0 calc(100% - var(--sheet-corner)) with 0 100% / 0 100%,
+        line to 0 var(--sheet-corner),
+        curve to var(--sheet-corner) 0 with 0 0 / 0 0, close);
+    }
+  }
+}
