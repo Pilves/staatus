@@ -103,7 +103,7 @@ describe.skipIf(!url)('Stripe billing with restricted tenant transactions', () =
     expect((await checkout.POST(request('owner', input))).status).toBe(200);
     expect(provider.checkout.sessions.create).toHaveBeenCalledWith({
       metadata: { workspace: tenantId, donor: users[0].id, purpose: 'staatus_ai_support', euros: '10' },
-      adaptive_pricing: { enabled: false }, mode: 'payment', submit_type: 'donate',
+      adaptive_pricing: { enabled: false }, managed_payments: { enabled: false }, mode: 'payment', submit_type: 'donate',
       line_items: [{ price_data: { currency: 'eur', unit_amount: 1000, product_data: { name: 'Staatus · AI token costs' } }, quantity: 1 }],
       success_url: 'https://' + host + '/owner/billing?checkout=returned', cancel_url: 'https://' + host + '/owner/billing',
     }, { idempotencyKey: 'staatus-support-' + tenantId + '-' + users[0].id + '-once-10-' + input.requestId });

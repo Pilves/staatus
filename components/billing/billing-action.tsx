@@ -3,10 +3,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { buttonClass, secondaryButtonClass } from '@/components/kit/form-styles';
-import { contributionEuros } from '@/lib/billing/contributions';
+import { buttonClass, fieldClass, helpClass, labelClass, secondaryButtonClass } from '@/components/kit/form-styles';
+import { contributionEuros, customEuros } from '@/lib/billing/contributions';
 
 type CheckoutOutcome = 'returned' | 'completed';
+const amountOption = 'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-zinc-300 px-4 has-checked:border-accent has-focus-visible:outline-2 dark:border-zinc-700';
+
+function wholeEuros(text: string) {
+  const value = /^\d{1,4}$/.test(text.trim()) ? Number(text.trim()) : NaN;
+  return value >= customEuros.min && value <= customEuros.max ? value : null;
+}
 
 export function BillingAction({ allowMonthly, returned = false }: { allowMonthly: boolean; returned?: boolean }) {
   const t = useTranslations('Billing');
@@ -14,6 +20,12 @@ export function BillingAction({ allowMonthly, returned = false }: { allowMonthly
   const money = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
   const [frequency, setFrequency] = useState<'once' | 'monthly'>('once');
   const [euros, setEuros] = useState<number>(contributionEuros[0]);
+  const [other, setOther] = useState(false);
+  const [otherText, setOtherText] = useState('');
+  const [otherError, setOtherError] = useState(false);
+  const otherInput = useRef<HTMLInputElement>(null);
+  const amount = other ? wholeEuros(otherText) : euros;
+  const range = { min: money.format(customEuros.min), max: money.format(customEuros.max) };
   const [pending, setPending] = useState(false);
   const [outcome, setOutcome] = useState<CheckoutOutcome | null>(returned ? 'returned' : null);
   const [error, setError] = useState<string | null>(null);
@@ -49,12 +61,20 @@ export function BillingAction({ allowMonthly, returned = false }: { allowMonthly
     requestId.current = null;
     setFrequency('once');
     setEuros(contributionEuros[0]);
+    setOther(false);
+    setOtherText('');
+    setOtherError(false);
     setError(null);
     setOutcome(null);
   }
 
   async function openStripe() {
     if (submitting.current) return;
+    if (amount === null) {
+      setOtherError(true);
+      otherInput.current?.focus();
+      return;
+    }
     submitting.current = true;
     setPending(true);
     setError(null);
@@ -63,7 +83,7 @@ export function BillingAction({ allowMonthly, returned = false }: { allowMonthly
       requestId.current ??= crypto.randomUUID();
       const response = await fetch('/api/owner/billing/checkout', {
         method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ euros, frequency, requestId: requestId.current }),
+        body: JSON.stringify({ euros: amount, frequency, requestId: requestId.current }),
       });
       const result = await response.json().catch(() => null);
       if (!response.ok || typeof result?.url !== 'string') {
@@ -109,15 +129,31 @@ export function BillingAction({ allowMonthly, returned = false }: { allowMonthly
     <fieldset disabled={pending}>
       <legend className="mb-2 text-sm font-medium">{t('amount')}</legend>
       <div className="flex flex-wrap gap-2">
-        {contributionEuros.map(value => <label key={value} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-zinc-300 px-4 has-checked:border-accent has-focus-visible:outline-2 dark:border-zinc-700">
-          <input type="radio" name="contribution" checked={euros === value} onChange={() => { setEuros(value); requestId.current = null; setError(null); }} />
+        {contributionEuros.map(value => <label key={value} className={amountOption}>
+          <input type="radio" name="contribution" checked={!other && euros === value} onChange={() => { setEuros(value); setOther(false); setOtherError(false); requestId.current = null; setError(null); }} />
           {money.format(value)}
         </label>)}
+        <label className={amountOption}>
+          <input type="radio" name="contribution" checked={other} onChange={() => { setOther(true); setOtherError(false); requestId.current = null; setError(null); }} />
+          {t('otherAmount')}
+        </label>
       </div>
+      {other && <div className="mt-4 space-y-2">
+        <label htmlFor="support-other-amount" className={labelClass}>{t('otherAmountLabel')}</label>
+        <input id="support-other-amount" ref={otherInput} className={`${fieldClass} sm:max-w-40`} inputMode="numeric" autoComplete="off" enterKeyHint="go"
+          value={otherText} aria-invalid={otherError || undefined} aria-describedby="support-other-amount-note"
+          onChange={event => { setOtherText(event.target.value); setOtherError(false); requestId.current = null; setError(null); }}
+          onKeyDown={event => { if (event.key === 'Enter') void openStripe(); }} />
+        {/* A keyed swap mounts the error as a new alert so screen readers announce it. */}
+        <p key={otherError ? 'error' : 'help'} id="support-other-amount-note" role={otherError ? 'alert' : undefined}
+          className={otherError ? 'text-sm leading-6 text-red-700 dark:text-red-300' : helpClass}>
+          {t(otherError ? 'otherAmountInvalid' : 'otherAmountHelp', range)}
+        </p>
+      </div>}
     </fieldset>
     <p className="text-sm leading-6 text-zinc-600 dark:text-zinc-400">{t(frequency === 'once' ? 'onceHelp' : 'monthlyHelp')}</p>
     <button type="button" onClick={openStripe} disabled={pending} aria-busy={pending} className={buttonClass}>
-      {pending ? t('opening') : t(frequency === 'once' ? 'contribute' : 'subscribe', { amount: money.format(euros) })}
+      {pending ? t('opening') : amount === null ? t(frequency) : t(frequency === 'once' ? 'contribute' : 'subscribe', { amount: money.format(amount) })}
     </button>
     {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
   </div>;

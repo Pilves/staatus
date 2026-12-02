@@ -81,4 +81,36 @@ describe.skipIf(!available)('contribution Checkout replay in Chromium', () => {
       } finally { await browser.close(); }
     });
   }
+
+  it('sends an entered whole-euro amount and refuses one outside the range (en, 1280px)', async () => {
+    const t = en.Billing;
+    const browser = await chromium.launch({ executablePath: browserPath || undefined });
+    const page = await browser.newPage({ viewport: { width: 1280, height: 844 } });
+    page.setDefaultTimeout(5_000);
+    const sent: unknown[] = [];
+    try {
+      await page.route('**/*', route => {
+        const url = new URL(route.request().url());
+        if (url.pathname === '/api/owner/billing/checkout') {
+          sent.push(route.request().postDataJSON().euros);
+          return route.fulfill({ status: 200, json: { url: 'https://checkout.stripe.com/fixture' } });
+        }
+        if (url.href === fixture) return route.fulfill({ contentType: 'text/html', body: '<html lang="en"><main></main><script src="/fixture.js"></script></html>' });
+        if (url.pathname === '/fixture.js') return route.fulfill({ contentType: 'text/javascript', body: script });
+        if (url.href === 'https://checkout.stripe.com/fixture') return route.fulfill({ contentType: 'text/html', body: '<p>Local hosted-checkout fixture</p>' });
+        return route.abort();
+      });
+      await page.goto(fixture);
+      await page.getByRole('radio', { name: t.otherAmount }).check();
+      const field = page.getByLabel(t.otherAmountLabel);
+      await field.fill('3');
+      await field.press('Enter');
+      await page.getByRole('alert').getByText(t.otherAmountInvalid.replace('{min}', '€5').replace('{max}', '€1,000')).waitFor();
+      expect(sent).toEqual([]);
+      await field.fill('40');
+      await page.getByRole('button', { name: t.contribute.replace('{amount}', '€40'), exact: true }).click();
+      await page.waitForURL('https://checkout.stripe.com/fixture');
+      expect(sent).toEqual([40]);
+    } finally { await browser.close(); }
+  });
 });

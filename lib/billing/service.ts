@@ -5,13 +5,13 @@ import { withTenantContext } from '../../db/client';
 import { supportCustomer } from '../../db/schema';
 import type { Tx } from '../../db/tx';
 import { ownerAccess, type OwnerRequest } from '../auth/owner-access';
-import { contributionEuros } from './contributions';
+import { customEuros } from './contributions';
 import { stripeClient } from './stripe';
 
 type Donor = { businessId: string; userId: string };
 const contribution = z.object({
   frequency: z.enum(['once', 'monthly']),
-  euros: z.number().int().refine(value => contributionEuros.some(amount => amount === value)),
+  euros: z.number().int().min(customEuros.min).max(customEuros.max),
   requestId: z.uuid(),
 }).strict();
 const cancellation = z.object({ subscriptionId: z.string().regex(/^sub_[A-Za-z0-9_]{1,200}$/) }).strict();
@@ -80,7 +80,9 @@ export async function createCheckout(request: OwnerRequest, input: unknown) {
 
   async function checkout(customer?: string) {
     const params: Stripe.Checkout.SessionCreateParams = {
-      adaptive_pricing: { enabled: false },
+      // Stripe enables Managed Payments by default on some accounts and then rejects
+      // a fixed-currency Checkout. Donations keep the operator as the merchant.
+      adaptive_pricing: { enabled: false }, managed_payments: { enabled: false },
       mode: monthly ? 'subscription' : 'payment', ...(monthly ? { customer, subscription_data: { metadata } } : { submit_type: 'donate' }),
       metadata: { ...metadata, euros: String(euros) },
       line_items: [{ quantity: 1, price_data: {

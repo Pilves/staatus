@@ -2,6 +2,8 @@
 
 Staatus is a free team scheduling and business administration platform. It includes a staff directory, shift planning, availability and exchanges, attendance, time records and team tasks. It runs on Next.js and PostgreSQL. The interface supports English and Estonian.
 
+To try Staatus without installing it, [create a free workspace](https://staatus.work/register) on the hosted service at [staatus.work](https://staatus.work).
+
 ## Run locally
 
 Install Node.js 22, npm, Docker and Docker Compose v2. The first install downloads packages from the public npm registry. From the repository directory, run the following commands.

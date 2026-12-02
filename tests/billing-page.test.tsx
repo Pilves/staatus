@@ -27,11 +27,12 @@ describe('optional support in Settings', () => {
     mocks.summary.mockResolvedValue({ enabled: true, monthly: [] });
   });
 
-  it('shows free access and three optional one-time amounts', async () => {
+  it('shows free access, three optional one-time amounts and an other amount', async () => {
     const html = await render();
     expect(html).toContain(en.Billing.intro);
     expect(html).toContain('href="/owner/billing"');
-    expect(html.match(/type="radio"/g)).toHaveLength(5);
+    expect(html.match(/type="radio"/g)).toHaveLength(6);
+    expect(html).toContain(en.Billing.otherAmount);
     expect(html).toContain('Donate €5 once');
     expect(html).not.toContain(en.Billing.yourSupport);
   });
