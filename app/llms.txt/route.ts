@@ -1,5 +1,5 @@
 import { listedModuleIds } from '@/lib/modules/catalog';
-import { legalPaths, localeUrl, supportEmail } from '@/lib/site';
+import { legalPaths, localeUrl, sourceRepositoryUrl, supportEmail } from '@/lib/site';
 import { parseHost } from '@/lib/tenant/host';
 import en from '@/messages/en.json';
 import et from '@/messages/et.json';
@@ -44,6 +44,7 @@ export async function GET(request: Request) {
     '',
     `- [${p.title}](${localeUrl('/', 'en')}#pricing)`,
     `- [${l.heroCta}](${localeUrl('/register', 'en')})`,
+    `- [${l.footerSource}](${sourceRepositoryUrl})`,
     ...documents.map((doc) => `- [${legal[doc].title.replaceAll('­', '')}](${localeUrl(legalPaths[doc], 'en')})`),
     '',
     '## In Estonian',

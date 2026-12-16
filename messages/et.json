@@ -2024,6 +2024,7 @@
     "footerTagline": "Staatus · Ettevõttetarkvara Eestist",
     "footerLanguage": "In English",
     "footerCopyright": "© {year} Staatus",
+    "footerSource": "Lähtekood GitHubis (MIT)",
     "contactFallback": "Eelistad e-kirja?",
     "rulesTitle": "Puhkeaega ja tunnipiire kontrollitakse enne vahetuse määramist",
     "rulesBody": "Täiskasvanutel kontrollib Staatus 11-tunnist igapäevast ja 48-tunnist iganädalast puhkeaega. Kokkulepitud summeeritud tööaja puhul arvestab see 36-tunnise puhkeaja erandit koos keskmise tööaja piiriga. Puhkeaega kontrollitakse üle asukohtade ja tunde kogu arvestusperioodi ulatuses. Alaealistele on eraldi vanuse ja koolikohustuse reeglid.",

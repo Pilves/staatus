@@ -11,7 +11,7 @@ import { Pricing } from '@/components/landing/pricing';
 import { Sequence } from '@/components/landing/sequence';
 import { SmoothScroll } from '@/components/landing/smooth-scroll';
 import { StructuredData } from '@/components/landing/structured-data';
-import { localeAlternates, localePath, siteOrigin, supportEmail } from '@/lib/site';
+import { localeAlternates, localePath, siteOrigin, sourceRepositoryUrl, supportEmail } from '@/lib/site';
 import { ThemeToggle } from '@/components/theme-switcher';
 import { ScheduleDemo } from '@/components/landing/schedule-demo';
 
@@ -162,6 +162,9 @@ export default async function LandingPage() {
       <footer className={`mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-zinc-300 py-8 text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-400 ${gutter}`}>
         <p>{t('footerTagline')}</p>
         <LegalLinks t={legal} locale={locale} />
+        <a href={sourceRepositoryUrl} className="inline-flex min-h-11 items-center underline underline-offset-4 outline-offset-4 focus-visible:outline-2 focus-visible:outline-accent">
+          {t('footerSource')}
+        </a>
         <span>{t('footerCopyright', { year: new Date().getFullYear() })}</span>
       </footer>
     </div>

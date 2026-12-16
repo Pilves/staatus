@@ -8,6 +8,8 @@
  */
 export const productionRootDomain = 'staatus.work';
 
+export const sourceRepositoryUrl = 'https://github.com/Pilves/staatus';
+
 export function siteOrigin(): string {
   return `https://${process.env.APP_ROOT_DOMAIN || 'olek.app'}`;
 }

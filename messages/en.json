@@ -2024,6 +2024,7 @@
     "footerTagline": "Staatus · Business software from Estonia",
     "footerLanguage": "Eesti keeles",
     "footerCopyright": "© {year} Staatus",
+    "footerSource": "Source code on GitHub (MIT)",
     "contactFallback": "Prefer email?",
     "rulesTitle": "Rest and hour limits are checked before assignment",
     "rulesBody": "For adults, Staatus checks 11 hours between shifts and 48 hours of weekly rest. Agreed summed working time uses the 36-hour exception together with its average-hours limit. Rest checks span locations; hours are counted over the full accounting period. Minors have separate age and school rules.",

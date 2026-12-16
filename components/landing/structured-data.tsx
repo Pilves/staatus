@@ -1,5 +1,5 @@
 import { getLocale, getTranslations } from 'next-intl/server';
-import { localeUrl, siteOrigin, supportEmail } from '@/lib/site';
+import { localeUrl, siteOrigin, sourceRepositoryUrl, supportEmail } from '@/lib/site';
 
 export async function StructuredData() {
   const t = await getTranslations('Landing');
@@ -34,6 +34,8 @@ export async function StructuredData() {
         countriesSupported: 'EE',
         publisher: { '@id': organization['@id'] },
         isAccessibleForFree: true,
+        license: 'https://opensource.org/licenses/MIT',
+        sameAs: [sourceRepositoryUrl],
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR', url: `${page}#pricing` },
       },
     ],

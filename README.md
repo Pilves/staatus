@@ -1,8 +1,24 @@
-# Staatus
+# Staatus: free, open-source employee scheduling
 
-Staatus is a free team scheduling and business administration platform. It includes a staff directory, shift planning, availability and exchanges, attendance, time records and team tasks. It runs on Next.js and PostgreSQL. The interface supports English and Estonian.
+Staatus is free, open-source staff scheduling and time tracking software for small teams such as cafés, restaurants, shops and production crews. Managers plan shifts and publish the rota. Employees check their shifts, request time off and swap shifts from their phones. Attendance, timesheets and payroll export are included, and self-hosted installations can add team tasks. It is MIT-licensed, runs on Next.js and PostgreSQL, and the interface is in English and Estonian.
 
-To try Staatus without installing it, [create a free workspace](https://staatus.work/register) on the hosted service at [staatus.work](https://staatus.work).
+To try Staatus without installing it, [create a free workspace](https://staatus.work/register) on the hosted service at [staatus.work](https://staatus.work). To run it yourself, see [Self-host](#self-host).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/landing/schedule-en-dark.png">
+  <img src="public/landing/schedule-en-light.png" alt="A week of shifts in the Staatus schedule, with an open barista shift on Wednesday" width="1200">
+</picture>
+
+## Features
+
+- **Shift planning and rotas:** set staffing needs by location, role and date, generate a draft schedule, adjust it by hand and publish it. Your manual assignments stay in place when you generate again.
+- **Working-time rules:** before assigning a shift, Staatus checks availability, leave, rest between shifts, weekly rest and hour limits over the whole accounting period. The checks are built around the working and rest time rules of the Estonian Employment Contracts Act, with separate rules for minors.
+- **Employee self-service:** people see their schedule in a mobile-friendly web app (PWA). They can request time off, give away or swap shifts and claim open shifts. Managers approve the requests in Staatus.
+- **Notifications and calendar sync:** schedule changes appear in the app, with optional Telegram and push notifications. Employees can add their shifts to their own calendar app.
+- **Attendance and time tracking:** clock in and out on a phone or a shared kiosk with PINs. Compare worked hours with the schedule, correct entries with a reason and export period reports and timesheets as CSV.
+- **Pay and payroll:** hourly and monthly pay, night work, tip pooling and payroll export.
+- **Team tasks:** plan each location's work as tasks that employees tick off during their shift. Self-hosted installations turn it on with `SELF_HOSTED_TASKS=1`.
+- **Multi-location, multi-tenant:** each business gets its own workspace subdomain. Tenant data is isolated with PostgreSQL row-level security.
 
 ## Run locally
 
